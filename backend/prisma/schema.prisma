@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id        String   @id @default(uuid())
+  firstName String 
+  lastName  String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+
+  employeeId String?   @unique  
+  employee   Employee? @relation(fields: [employeeId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Employee {
+  id           String   @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String   @unique
+  hireDate     DateTime?
+  salary       Float?
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  user         User?
+
+  createdAt DateTime @default(now())
+}
+
+model Department {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  employees Employee[]
+}
+
+enum Role {
+  ADMIN
+  USER
+}
